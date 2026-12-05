@@ -1,0 +1,32 @@
+MIT License
+
+Copyright (c) 2026 EarLoop 耳循 contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+适用范围说明（不属于 MIT 的部分，见下）：
+
+1. web/data/corpus.json、web/data/corpus.js 里的 1,500 句语料文本
+   —— 按 CC BY 4.0 授权，详见 LICENSE-CONTENT.md。
+2. audio/ 下的母带音频（12,000 条）
+   —— 由 Kokoro-82M 合成，权重按 Apache-2.0 发布，音频本身按 CC BY 4.0 授权。
+3. 第三方依赖与模型
+   —— 见 THIRD-PARTY-NOTICES.md。

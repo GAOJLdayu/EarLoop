@@ -1,0 +1,17 @@
+# Kokoro-82M 合成所需依赖（Python 3.10+，Windows/macOS/Linux 均可）
+# torch 建议装 CUDA 版本以启用显卡加速；纯 CPU 也能跑，只是慢一个数量级。
+#
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+#   pip install -r tools/requirements.txt
+#   python -m spacy download en_core_web_sm
+#
+numpy>=2.2
+kokoro
+misaki[en]
+spacy
+spacy-curated-transformers
+espeakng-loader
+phonemizer
+mutagen
+imageio-ffmpeg
+soundfile

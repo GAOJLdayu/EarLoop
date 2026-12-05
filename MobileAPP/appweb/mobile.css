@@ -1,0 +1,178 @@
+/* mobile.css —— 仅 App 构建注入的窄屏布局。
+   网页端保持原样（左栏筛选 + 右侧卡片）；手机上把「句子卡片」提到最前，
+   播放控制吸底，音色与参数折叠成一块，句子正文占比尽量大。
+   分区边框取 logo 的三色：青(--mint) / 珊瑚(--danger) / 琥珀(--accent)。 */
+@media (max-width: 1080px) {
+  html, body { overflow-x: hidden; }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar {
+    height: auto;
+    min-height: 52px;
+    padding: 6px 10px;
+    gap: 4px 8px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(11, 18, 32, .96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+  }
+  .brand { min-width: 0; gap: 8px; }
+  .topbar .sub { display: none; }
+  .topbar .logo { font-size: 18px; }
+  .topactions { margin-left: auto; gap: 4px; }
+  .topactions .btn { padding: 5px 7px; font-size: 11px; border-radius: 8px; }
+
+  .topstats {
+    display: flex !important;
+    order: 3;
+    flex: 1 1 100%;
+    gap: 4px;
+    margin: 0;
+  }
+  .topstats .stat {
+    flex: 1;
+    justify-content: center;
+    padding: 3px 4px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .04);
+    font-size: 10px;
+    gap: 3px;
+  }
+  .topstats .stat b { font-size: 14px; }
+  .topstats .stat span, .topstats .stat i { font-size: 9.5px; }
+
+  /* ---------- 主区顺序：卡片在前，筛选在后 ---------- */
+  .layout {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding: 0;
+  }
+  .stage { order: 1; padding: 8px 10px 0; height: auto; overflow: visible; }
+  .sidebar {
+    order: 2;
+    max-height: none;
+    padding: 10px 12px calc(96px + env(safe-area-inset-bottom));
+    border: 0;
+  }
+
+  /* ---------- 句子卡片：主角，边框用青色 ---------- */
+  .card {
+    min-height: 0;
+    padding: 12px 14px 10px;
+    border-radius: 16px;
+    border: 1px solid rgba(127, 215, 196, .28);
+    border-left: 3px solid rgba(127, 215, 196, .75);
+    background: linear-gradient(180deg, rgba(127, 215, 196, .045), rgba(16, 19, 24, .82) 42%);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
+  }
+  .sentence { font-size: 28px; line-height: 1.45; letter-spacing: .002em; }
+  .zh { font-size: 15px; margin-top: 8px; }
+  .hint, .vocab { font-size: 14px; line-height: 1.75; }
+  .card-top { gap: 6px; flex-wrap: wrap; }
+  .sentence-wrap { padding: 6px 0 2px; }
+
+  /* ---------- 播放控制：吸底，边框用琥珀色 ---------- */
+  .deck {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    margin: 10px -10px 0;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid rgba(223, 174, 99, .35);
+    border-radius: 18px 18px 0 0;
+    background: rgba(11, 18, 32, .97);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 -12px 30px rgba(0, 0, 0, .45);
+  }
+  .deck-row { gap: 6px; justify-content: center; }
+  .deck-note { display: none; }
+  /* 三行：模式+计时 / 播放键 / 5-10-循环 */
+  .main-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "mode timer" "transport transport" "session session";
+    align-items: center;
+    gap: 6px 8px;
+  }
+  .deck-left { grid-area: mode; flex: 0 0 auto; display: flex; align-items: center; }
+  .deck-right { grid-area: timer; display: flex; align-items: center; gap: 6px; justify-self: end; }
+  .transport { grid-area: transport; justify-self: center; gap: 16px; }
+  #sessionSeg { grid-area: session; display: flex; width: 100%; }
+  #sessionSeg button { flex: 1; }
+  .ring { display: none; }
+  .ring-text { display: flex; align-items: baseline; gap: 6px; }
+  .ring-text b { font-size: 14px; letter-spacing: .02em; }
+  .ring-text span { font-size: 10px; }
+  .seg { border-color: rgba(223, 174, 99, .28); }
+  .seg button { padding: 5px 7px; font-size: 11px; }
+  .seg.small button { padding: 4px 6px; font-size: 10.5px; }
+  .transport .round { width: 40px; height: 40px; font-size: 16px; }
+  .play { width: 56px; height: 56px; }
+
+  /* ---------- 音色 / 参数：默认折叠，边框用珊瑚色 ---------- */
+  .deck-more {
+    margin-top: 8px;
+    border: 1px solid rgba(224, 121, 107, .3);
+    border-left: 3px solid rgba(224, 121, 107, .65);
+    border-radius: 12px;
+    background: rgba(224, 121, 107, .035);
+    padding: 0 10px;
+  }
+  .deck-more > summary {
+    list-style: none;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 8px 0;
+    font-size: 12px;
+    color: var(--dim);
+    cursor: pointer;
+  }
+  .deck-more > summary::-webkit-details-marker { display: none; }
+  .deck-more > summary::after { content: '展开 ▾'; margin-left: auto; font-size: 11px; color: var(--dim-2); }
+  .deck-more[open] > summary::after { content: '收起 ▴'; }
+  .deck-more > summary span { font-size: 10.5px; color: var(--dim-2); }
+
+  /* 音色：一行横向滑动，不再一色一行 */
+  .deck-more .deck-row {
+    justify-content: flex-start;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0 8px;
+  }
+  .deck-more .label { font-size: 11px; color: var(--dim-2); flex: 0 0 auto; }
+  .deck-more .chips.tight {
+    flex: 1 1 100%;
+    order: 2;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .deck-more .chips.tight::-webkit-scrollbar { height: 0; }
+  .chips.tight .chip { flex: 0 0 auto; font-size: 11.5px; padding: 4px 9px; }
+  .check { flex: 1 1 100%; order: 3; margin-left: 0; font-size: 10.5px; white-space: normal; }
+
+  /* 参数：两列网格 */
+  .deck-more .sliders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    padding: 4px 0 10px;
+    justify-content: stretch;
+  }
+  .sliders label { font-size: 11px; justify-content: space-between; }
+  .sliders input[type=range] { width: 100%; max-width: 96px; }
+  .sliders i { min-width: 30px; text-align: right; }
+
+  /* ---------- 筛选与列表 ---------- */
+  .sentlist { max-height: 46vh; }
+  .filters details { border-color: rgba(127, 215, 196, .14); }
+  .filters .chips .chip { font-size: 13px; padding: 6px 10px; }
+  .footline { display: none; }
+}

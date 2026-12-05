@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EarLoop · 耳循 · 一句听十分钟</title>
+<meta name="description" content="一句听十分钟：1,500 句当代美式英语，8 个音色变体循环浸泡，250 小时把“看得懂但听不懂”磨成听觉反射。">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">Ear<span>Loop</span></div>
+    <div class="sub">一句听十分钟 · 250 小时听力工程</div>
+  </div>
+  <div class="topstats">
+    <div class="stat" id="statProgressBox" title="进度 = 已完成句数 × 10 分钟（手动标记或听满 10 分钟都算），上限 250 小时">
+      <b id="statProgress">0.0</b><span>/ 250 小时</span><i id="statProgressSub">0 句</i>
+    </div>
+    <div class="stat" id="statListenBox" title="实听时长：按真实播放的墙钟时间累计（含句间留白），可以超过 250 小时">
+      <b id="statListen">0.0</b><span>实听小时</span>
+    </div>
+    <div class="stat"><b id="statToday">0</b><span>今日分钟</span></div>
+  </div>
+  <div class="topactions">
+    <button class="btn ghost" id="btnContinue">继续上次</button>
+    <button class="btn ghost" id="btnExport">导出进度</button>
+    <label class="btn ghost" for="importFile">导入进度</label>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <button class="btn ghost" id="btnDataTools" title="分级清理进度与实听记录">清理</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar">
+    <div class="searchbox">
+      <input id="search" type="search" placeholder="搜索英文 / 中文 / 标签…" autocomplete="off">
+    </div>
+
+    <div class="footline">
+      <div class="heatrow"><span class="heatlabel">近 14 天</span><div class="heat" id="heat"></div></div>
+      <div class="srcinfo" id="srcInfo"></div>
+    </div>
+
+    <div class="filters" id="filterBox">
+    <details class="filter" open>
+      <summary>难度阶段</summary>
+      <div class="chips" id="levelChips"></div>
+    </details>
+
+    <details class="filter" open>
+      <summary>领域<button class="mini" data-clear="domain">清空</button></summary>
+      <div class="chips" id="domainChips"></div>
+    </details>
+
+    <details class="filter">
+      <summary>场景<button class="mini" data-clear="scenario">清空</button></summary>
+      <div class="chips" id="scenarioChips"></div>
+    </details>
+
+    <details class="filter">
+      <summary>语音现象<button class="mini" data-clear="speech">清空</button></summary>
+      <div class="chips" id="speechChips"></div>
+    </details>
+
+    <details class="filter">
+      <summary>语法点<button class="mini" data-clear="grammar">清空</button></summary>
+      <div class="chips" id="grammarChips"></div>
+    </details>
+
+    <details class="filter">
+      <summary>学习状态</summary>
+      <div class="chips" id="statusChips"></div>
+    </details>
+    </div>
+
+    <div class="listhead">
+      <span id="listCount">— 句</span>
+      <span class="listhint">点击即练习</span>
+    </div>
+    <div class="sentlist" id="sentList"></div>
+    <button class="btn more" id="loadMore">显示更多</button>
+  </aside>
+
+  <section class="stage">
+    <div class="card" id="card">
+      <div class="card-top">
+        <span class="badge" id="sLevel">L1</span>
+        <span class="sid" id="sId">—</span>
+        <div class="tagline" id="sTags"></div>
+        <button class="learn" id="btnLearn" title="标记已学会 (L)">标记已学会</button>
+        <button class="star" id="btnStar" title="收藏 (S)">☆</button>
+      </div>
+
+      <div class="sentence-wrap">
+        <div class="sentence" id="sentenceEn">准备开始</div>
+        <div class="zh" id="sentenceZh"></div>
+        <div class="hint" id="hintBlock"></div>
+      </div>
+
+      <div class="vocab-head" id="vocabHead">词汇解析 · 点击单词可单独发音</div>
+      <div class="vocab" id="vocabBlock"></div>
+
+      <div class="meter">
+        <div class="bars" id="bars"></div>
+        <div class="meter-info">
+          <span id="playState">待机</span>
+          <span id="sentenceStat">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="deck">
+      <div class="deck-row main-row">
+        <div class="deck-left">
+          <div class="seg" id="modeSeg">
+            <button data-mode="blind">盲听</button>
+            <button data-mode="hint">半提示</button>
+            <button data-mode="study" class="on">精学</button>
+          </div>
+          <div class="deck-note">H 切换 · Space 播放/暂停 · ↑↓ 换句 · S 收藏 · L 已学会</div>
+        </div>
+
+        <div class="transport">
+          <button class="round" id="btnPrev" title="上一句 (↑)">⤺</button>
+          <button class="play" id="btnPlay" title="播放 / 暂停 (Space)">
+            <svg viewBox="0 0 24 24" width="26" height="26"><path id="playIcon" d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button class="round" id="btnNext" title="下一句 (↓)">⤼</button>
+        </div>
+
+        <div class="deck-right">
+          <svg class="ring" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="30" class="ring-bg"/>
+            <circle cx="36" cy="36" r="30" class="ring-fg" id="ringFg"/>
+          </svg>
+          <div class="ring-text"><b id="timerText">10:00</b><span id="loopText">循环 0</span></div>
+          <div class="seg small" id="sessionSeg">
+            <button data-min="5">5 分钟</button>
+            <button data-min="10" class="on">10 分钟</button>
+            <button data-min="0">循环</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="deck-row">
+        <span class="label">音色变体</span>
+        <div class="chips tight" id="variantChips"></div>
+        <label class="check" title="5 分钟档到达 5:00 后会先续听本句补满 10 分钟，再换下一句"><input type="checkbox" id="autoNext" checked> 听完自动接句（半程先补满）</label>
+      </div>
+
+      <div class="deck-row sliders">
+        <label>语速 <input type="range" id="rate" min="0.6" max="1.4" step="0.05" value="1"><i id="rateVal">1.00×</i></label>
+        <label>跟读留白 <input type="range" id="gap" min="0.4" max="2.5" step="0.1" value="1"><i id="gapVal">1.0×</i></label>
+        <label>音调 <input type="range" id="pitch" min="-6" max="6" step="1" value="0"><i id="pitchVal">0</i></label>
+        <label>噪音
+          <select id="noise">
+            <option value="none">无</option>
+            <option value="cafe">咖啡馆</option>
+            <option value="street">街道</option>
+            <option value="commute">通勤</option>
+            <option value="office">办公室</option>
+            <option value="rain">雨声</option>
+          </select>
+        </label>
+        <label>噪音量 <input type="range" id="noiseLevel" min="0" max="1" step="0.02" value="0.35"><i id="noiseVal">35%</i></label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dataDialog" class="dialog">
+  <div class="dialog-head">
+    <h3>数据清理</h3>
+    <button class="mini" id="btnDataClose">关闭</button>
+  </div>
+  <p class="tiny">分三级，互不牵连。所有操作只动本机浏览器里的进度，不发任何数据；建议先「导出进度」留个备份。</p>
+  <div class="clean">
+    <button class="mini wide" id="btnClearLearned">一级 · 清空「已学会」（只回退 250 小时进度）</button>
+    <button class="mini wide" id="btnClearListen">二级 · 清空实听记录（总时长 / 每日热力 / 每句秒数）</button>
+    <button class="mini wide danger" id="btnClearAll">三级 · 全部清零（进度 + 实听一起清）</button>
+  </div>
+  <p class="tiny">一级：总实听时长、每句循环与已听秒数全部保留，只把 250 小时进度清零；取消后要再听满 10 分钟才会自动重新记回已学会。<br>
+    二级：已学会标记保留、进度不变，只把「听过多久」抹掉。<br>
+    三级：两者一起清，收藏与设置不受影响。</p>
+</dialog>
+
+<script src="data/corpus.js"></script>
+<script src="data/masters.js" onerror="window.MASTERS={}"></script>
+<script src="js/store.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
